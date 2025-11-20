@@ -1,0 +1,156 @@
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page import="java.sql.*" %>
+<%@ page import="java.text.DecimalFormat" %>
+
+<% 
+int totalProductos = 0;
+double valorTotal = 0.0;
+int totalClientes = 0;
+
+try {
+    Class.forName("com.mysql.cj.jdbc.Driver");
+    Connection con = DriverManager.getConnection("jdbc:mysql://localhost/elitefashion", "root", "");
+
+    // Total de productos
+    String sqlProductos = "SELECT COUNT(*) FROM producto";
+    PreparedStatement stmt1 = con.prepareStatement(sqlProductos);
+    ResultSet rs1 = stmt1.executeQuery();
+    if (rs1.next()) totalProductos = rs1.getInt(1);
+    rs1.close();
+    stmt1.close();
+
+    // Valor total de productos (precio * stock)
+    String sqlValor = "SELECT SUM(precio * stock) FROM producto";
+    PreparedStatement stmt2 = con.prepareStatement(sqlValor);
+    ResultSet rs2 = stmt2.executeQuery();
+    if (rs2.next()) valorTotal = rs2.getDouble(1);
+    rs2.close();
+    stmt2.close();
+
+    // Total de clientes
+    String sqlClientes = "SELECT COUNT(*) FROM cliente";
+    PreparedStatement stmt3 = con.prepareStatement(sqlClientes);
+    ResultSet rs3 = stmt3.executeQuery();
+    if (rs3.next()) totalClientes = rs3.getInt(1);
+    rs3.close();
+    stmt3.close();
+
+    con.close();
+} catch (Exception e) {
+    out.println("Error al obtener estadísticas: " + e.getMessage());
+}
+
+DecimalFormat df = new DecimalFormat("#,##0.00");
+%>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOME ELITE FASHION</title>
+    <link rel="stylesheet" href="../css/home.css">
+</head>
+<body>
+    <!-- ENCABEZADO -->
+    <header>
+        <div class="banner">
+            <!-- Logo -->
+            <img src="../imagenes/LOGOO.png" alt="Logo" class="logo">
+
+            <!-- Barra de búsqueda-->
+            <form class="busqueda" action="https://www.google.com/search" method="GET" target="_blank">
+                <input type="text" name="q" placeholder="Buscar...">
+                <button type="submit">
+                    <img src="../imagenes/iconobusqueda.png" alt="Buscar" class="icono-buscar">
+                </button>
+            </form>
+        
+            <!-- Redes sociales -->
+            <div class="redes">
+                <a href="https://www.facebook.com/share/14F1voSFVjR/?mibextid=wwXIfr" target="_blank">
+                <img src="../imagenes/iconoFacebook.png" alt="Facebook">
+                </a>
+                <a href="#"><img src="../imagenes/iconoInstagram.png" alt="Instagram"></a>
+                <a href="#"><img src="../imagenes/iconotwiter.png" alt="Twitter"></a>
+            </div>
+        </div>
+
+        <nav class="menu-principal">
+            <ul>
+                <li><a href="home.jsp">Inicio</a></li>
+                <li><a href="inventario.jsp">Inventario</a></li>
+                <li><a href="cliente.jsp">Clientes</a></li>
+                <li><a href="pedidos.jsp">Pedidos</a></li>
+                <li><a href="nosotros.html">Nosotros</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <!-- CARTAS INFORMATIVAS -->
+    <section id="home" class="seccion">
+        <h2 class="titulo-seccion">Panel Principal</h2>
+        <div class="dashboard-cards">
+            <div class="card">
+                <div class="card-value"><%= totalProductos %></div>
+                <div class="card-label">Total de productos</div>
+            </div>
+
+            <div class="card">
+                <div class="card-value">$<%= df.format(valorTotal) %></div>
+                <div class="card-label">Valor Total</div>
+            </div>
+
+            <div class="card">
+                <div class="card-value"><%= totalClientes %></div>
+                <div class="card-label">Total de Clientes</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- NOTICIAS -->
+    <section id="noticias" class="seccion">
+        <h2 class="titulo-seccion">NOTICIAS</h2>
+        <div class="grid-noticias">
+        
+            <!-- Noticia 1 -->
+            <a href="https://fashionunited.mx/noticias/moda/adios-al-streetwear-la-moda-regresa-a-lo-clasico-segun-las-tendencias-2026-27/2025071640160"
+            target="_blank" class="card-noticia">
+                <img src="../imagenes/Noticia1.png" alt="Adiós al streetwear" />
+                <h3>Adiós al streetwear: la moda regresa a lo clásico según las tendencias 2026/27</h3>
+            </a>
+
+            <!-- Noticia 2 -->
+            <a href="https://www.tvn-2.com/nacionales/dejala-alcaldia-panama-lanza-programa_1_2171373.html"
+            target="_blank" class="card-noticia">
+                <img src="../imagenes/Noticia2.png" alt="Dejala Ir"/>
+                <h4>'Déjala ir': Alcaldía de Panamá lanza programa solidario para apoyar a poblaciones vulnerables</h4>
+            </a>
+
+            <!-- Noticia 3 -->
+            <a href="https://youtu.be/WgoB1QnPyKo?si=5ddkUxl9BSi2W9Hs" target="_blank" class="card-noticia">
+                <img src="../imagenes/Noticia3.png" alt="Florencia Barandarán" />
+                <h3>Fue cartonera y hoy tiene su propia marca de ropa: la historia de Florencia Barandarán</h3>
+            </a>
+        </div>
+    </section>
+    
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <!-- Menú secundario -->
+        <nav class="menu-secundario">
+            <ul>
+                <li><a href="home.html">Inicio</a></li>
+                <li><a href="nosotros.html">Sobre Nosotros</a></li>
+                <li><a href="consultas.html">Consultas</a></li>
+                <li><a href="registro.html">Registro</a></li>
+            </ul>
+        </nav>
+
+        <!-- Derechos -->
+        <p>&copy; 2025 ELITE FASHION. Todos los derechos reservados.</p>
+
+        <!-- Logout -->
+        <a href="login.html" class="logout">Cerrar sesión</a>
+    </footer>
+</body>
+</html>
